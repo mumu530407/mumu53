@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerLayers Pro - 智能职业规划导航系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* MBTI 选项样式 */
+        .mbti-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .mbti-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+        .mbti-option.selected {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        /* 学校档次标签 */
+        .tier-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .tier-1 { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
+        .tier-2 { background: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }
+        .tier-3 { background: #e0e7ff; color: #3730a3; border: 1px solid #818cf8; }
+        .tier-4 { background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; }
+        .tier-5 { background: #f1f5f9; color: #475569; border: 1px solid #94a3b8; }
+        
+        /* 自我认知深度评估样式 */
+        .option-btn {
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-btn.selected {
+            border-color: #6366f1;
+            background: #eef2ff;
+            color: #4338ca;
+            font-weight: 600;
+        }
+        
+        /* 极端场景卡片 */
+        .extreme-scenario {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border: 2px solid #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .extreme-scenario:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            border-color: #6366f1;
+        }
+        .extreme-scenario.selected {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border-color: #6366f1;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.2);
+        }
+        
+        /* 霍兰德结果展示 */
+        .holland-result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            margin: 0.25rem;
+        }
+        
+        /* 年份选择器高亮 */
+        .year-select {
+            background-color: white;
+            border: 2px solid #e5e7eb;
+            transition: all 0.2s;
+        }
+        .year-select:focus {
+            border-color: #6366f1;
+            ring: 2px;
+            ring-color: #e0e7ff;
+        }
+        
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 4px;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .conclusion-box {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.6s ease forwards;
+        }
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen overflow-x-hidden">
+
+    <!-- 导航栏 -->
+    <nav class="fixed w-full z-50 glass-card border-b border-white/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">C</div>
+                    <span class="text-xl font-bold gradient-text">CareerLayers Pro</span>
+                </div>
+                <div class="hidden md:flex space-x-6 text-sm">
+                    <button onclick="showLayer(0)" class="nav-btn text-gray-600 hover:text-indigo-600 font-medium transition" id="nav-0">基础档案</button>
+                    <button onclick="showLayer(1)" class="nav-btn text-gray-600 hover:text-indigo-600 font-medium transition" id="nav-1">深度认知</button>
+                    <button onclick="showLayer(2)" class="nav-btn text-gray-600 hover:text-indigo-600 font-medium transition" id="nav-2">兴趣测评</button>
+                    <button onclick="showLayer(3)" class="nav-btn text-gray-600 hover:text-indigo-600 font-medium transition" id="nav-3">职业匹配</button>
+                    <button onclick="showLayer(4)" class="nav-btn text-gray-600 hover:text-indigo-600 font-medium transition" id="nav-4">路径规划</button>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-500">进度: <span id="overall-progress">0</span>%</div>
+                    <div class="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="progress-fill" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <main class="pt-20 pb-12 px-4 max-w-7xl mx-auto">
+        
+        <!-- 欢迎页 -->
+        <div id="welcome-section" class="min-h-[80vh] flex flex-col items-center justify-center text-center fade-in">
+            <div class="floating mb-8">
+                <div class="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl rotate-12 opacity-20 absolute"></div>
+                <div class="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center text-white text-4xl font-bold relative">
+                    职业
+                </div>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight">
+                精准定位你的<br>
+                <span class="gradient-text">职业未来</span>
+            </h1>
+            <p class="text-xl text-gray-600 mb-12 max-w-2xl">
+                基于MBTI性格、学校档次、专业背景与霍兰德兴趣理论的<br>智能分层导航系统，为你匹配现实可行的职业发展路径。
+            </p>
+            <button onclick="startJourney()" class="group relative px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold text-lg shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all">
+                开始精准规划
+                <span class="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></span>
+            </button>
+            
+            <!-- 五层预览 -->
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-5 gap-4 w-full max-w-6xl">
+                <div class="glass-card p-4 rounded-xl text-center opacity-60 hover:opacity-100 transition-opacity">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2 text-gray-600 font-bold text-sm">0</div>
+                    <h3 class="font-bold text-gray-800 text-sm">基础档案</h3>
+                    <p class="text-xs text-gray-500 mt-1">学校/专业/入学年份</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center opacity-60 hover:opacity-100 transition-opacity">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-sm">1</div>
+                    <h3 class="font-bold text-gray-800 text-sm">深度认知</h3>
+                    <p class="text-xs text-gray-500 mt-1">多维度自我评估</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center opacity-60 hover:opacity-100 transition-opacity">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-sm">2</div>
+                    <h3 class="font-bold text-gray-800 text-sm">兴趣测评</h3>
+                    <p class="text-xs text-gray-500 mt-1">RIASEC六维分析</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center opacity-60 hover:opacity-100 transition-opacity">
+                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-sm">3</div>
+                    <h3 class="font-bold text-gray-800 text-sm">职业匹配</h3>
+                    <p class="text-xs text-gray-500 mt-1">智能筛选与推荐</p>
+                </div>
+                <div class="glass-card p-4 rounded-xl text-center opacity-60 hover:opacity-100 transition-opacity">
+                    <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2 text-orange-600 font-bold text-sm">4</div>
+                    <h3 class="font-bold text-gray-800 text-sm">路径规划</h3>
+                    <p class="text-xs text-gray-500 mt-1">分阶段行动计划</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第零层：基础信息档案（修复版） -->
+        <div id="layer-0" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <span class="inline-block px-4 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-semibold mb-4">第零层 · 基础档案</span>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">建立你的职业档案</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    不同学校档次和专业背景对应着不同的职业准入门槛。请如实填写，我们将据此过滤不适合的选项。
+                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto space-y-6">
+                <!-- 基本信息卡片 -->
+                <div class="glass-card rounded-2xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mr-3">📋</span>
+                        基本信息
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">年龄 <span class="text-red-500">*</span></label>
+                            <input type="number" id="user-age" min="16" max="50" placeholder="例如：20" 
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                                onchange="validateBasicInfo()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">当前状态 <span class="text-red-500">*</span></label>
+                            <select id="user-status" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" onchange="handleStatusChange(); validateBasicInfo();">
+                                <option value="">请选择...</option>
+                                <option value="undergrad_freshman">本科在读（大一）</option>
+                                <option value="undergrad_sophomore">本科在读（大二）</option>
+                                <option value="undergrad_junior">本科在读（大三）</option>
+                                <option value="undergrad_senior">本科在读（大四）</option>
+                                <option value="master">研究生在读</option>
+                                <option value="phd">博士在读</option>
+                                <option value="graduated">已毕业（求职中）</option>
+                                <option value="working">已工作（想转行）</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 教育背景卡片（包含入学年份选择器） -->
+                <div class="glass-card rounded-2xl p-8 shadow-lg border-2 border-indigo-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mr-3">🎓</span>
+                        教育背景（关键信息）
+                    </h3>
+                    
+                    <!-- 学校档次选择 -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">学校档次 <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="selectSchoolTier('double-first', '双一流')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-yellow-400 hover:bg-yellow-50 transition group" data-value="double-first">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">双一流</span>
+                                    <span class="tier-badge tier-1">Tier 1</span>
+                                </div>
+                                <p class="text-xs text-gray-500">原985+部分强211+新晋双一流</p>
+                            </button>
+                            
+                            <button onclick="selectSchoolTier('985', '985工程')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 hover:bg-blue-50 transition group" data-value="985">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">985工程</span>
+                                    <span class="tier-badge tier-2">Tier 1-</span>
+                                </div>
+                                <p class="text-xs text-gray-500">39所顶尖高校</p>
+                            </button>
+                            
+                            <button onclick="selectSchoolTier('211', '211工程')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-indigo-400 hover:bg-indigo-50 transition group" data-value="211">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">211工程</span>
+                                    <span class="tier-badge tier-3">Tier 2</span>
+                                </div>
+                                <p class="text-xs text-gray-500">112所重点高校</p>
+                            </button>
+                            
+                            <button onclick="selectSchoolTier('first-tier', '普通一本')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-purple-400 hover:bg-purple-50 transition group" data-value="first-tier">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">普通一本</span>
+                                    <span class="tier-badge tier-4">Tier 3</span>
+                                </div>
+                                <p class="text-xs text-gray-500">省属重点大学/强二本</p>
+                            </button>
+                            
+                            <button onclick="selectSchoolTier('second-tier', '普通二本')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-gray-400 hover:bg-gray-50 transition group" data-value="second-tier">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">普通二本</span>
+                                    <span class="tier-badge tier-5">Tier 4</span>
+                                </div>
+                                <p class="text-xs text-gray-500">公办本科院校</p>
+                            </button>
+                            
+                            <button onclick="selectSchoolTier('zhuansheng', '专升本')" class="school-tier-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-gray-400 hover:bg-gray-50 transition group" data-value="zhuansheng">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-bold text-gray-800">专升本</span>
+                                    <span class="tier-badge tier-5">Tier 4+</span>
+                                </div>
+                                <p class="text-xs text-gray-500">专科起点本科</p>
+                            </button>
+                        </div>
+                        <input type="hidden" id="selected-tier" value="">
+                    </div>
+
+                    <!-- 专业信息 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">就读/毕业院校 <span class="text-gray-400 text-xs">（选填）</span></label>
+                            <input type="text" id="school-name" placeholder="例如：北京大学、深圳大学..." 
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">专业名称 <span class="text-red-500">*</span></label>
+                            <input type="text" id="major-name" placeholder="例如：计算机科学与技术" 
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                                onchange="validateBasicInfo()">
+                        </div>
+                    </div>
+
+                    <!-- 入学年份与毕业年份（修复版） -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border-2 border-indigo-200 mb-6">
+                        <h4 class="font-bold text-gray-800 mb-4 flex items-center">
+                            <span class="w-6 h-6 bg-indigo-500 text-white rounded-full flex items-center justify-center text-xs mr-2">📅</span>
+                            入学与毕业时间（自动关联计算）
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 入学年份选择器 -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    入学年份 <span class="text-red-500">*</span>
+                                    <span class="text-xs font-normal text-gray-500 ml-1">（选择后自动计算毕业年份）</span>
+                                </label>
+                                <select id="enrollment-year" class="year-select w-full p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" onchange="calculateGraduationYear(); validateBasicInfo();">
+                                    <option value="">请选择入学年份...</option>
+                                    <!-- 动态生成选项 -->
+                                </select>
+                                <p class="text-xs text-gray-500 mt-1">例如：2020年9月入学选择"2020"</p>
+                            </div>
+                            
+                            <!-- 毕业年份选择器 -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    预计/已毕业年份 <span class="text-red-500">*</span>
+                                    <span class="text-xs font-normal text-gray-500 ml-1">（可手动调整）</span>
+                                </label>
+                                <select id="graduation-year" class="year-select w-full p-3 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" onchange="validateBasicInfo();">
+                                    <option value="">请选择毕业年份...</option>
+                                    <!-- 动态生成选项 -->
+                                </select>
+                                <p class="text-xs text-indigo-600 mt-1 font-medium" id="graduation-hint">请先选择入学年份</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 学制说明 -->
+                        <div class="mt-4 p-3 bg-white/60 rounded-lg text-xs text-gray-600 flex items-center">
+                            <span class="text-indigo-500 mr-2">💡</span>
+                            <span>学制说明：本科4年 / 硕士研究生3年 / 博士研究生5年 / 专升本2年</span>
+                        </div>
+                    </div>
+
+                    <!-- 专业相关性选择 -->
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-xl border border-indigo-100">
+                        <label class="block text-sm font-medium text-gray-800 mb-3 font-bold">
+                            是否想从事目前专业相关工作？ <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="selectMajorRelevance(true)" id="btn-major-yes" class="major-choice p-4 border-2 border-gray-300 rounded-xl text-left hover:border-green-500 hover:bg-green-50 transition group">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center mr-3 text-xl">✓</div>
+                                    <div>
+                                        <div class="font-bold text-gray-800">是的，专业对口发展</div>
+                                        <div class="text-xs text-gray-500">利用专业优势，深耕本领域</div>
+                                    </div>
+                                </div>
+                            </button>
+                            
+                            <button onclick="selectMajorRelevance(false)" id="btn-major-no" class="major-choice p-4 border-2 border-gray-300 rounded-xl text-left hover:border-orange-500 hover:bg-orange-50 transition group">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mr-3 text-xl">↗</div>
+                                    <div>
+                                        <div class="font-bold text-gray-800">否，想跨专业发展</div>
+                                        <div class="text-xs text-gray-500">转行/跨领域就业</div>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                        <input type="hidden" id="major-relevance" value="">
+                    </div>
+                </div>
+
+                <!-- MBTI 性格测评 -->
+                <div class="glass-card rounded-2xl p-8 shadow-lg border-2 border-purple-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <span class="w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mr-3">🔮</span>
+                        MBTI 性格类型（选填但推荐）
+                    </h3>
+                    <p class="text-sm text-gray-600 mb-6">如果你已知自己的MBTI类型，请直接选择；否则可跳过，系统将在"深度认知"层帮你评估。</p>
+                    
+                    <div class="space-y-6" id="mbti-selector">
+                        <!-- E/I 维度 -->
+                        <div class="mbti-dimension">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-medium text-gray-700">精力取向</span>
+                                <span class="text-xs text-gray-500" id="ei-label">未选择</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('E', this)" data-value="E">
+                                    <div class="text-2xl mb-2">🎭</div>
+                                    <div class="font-bold text-gray-800">E 外向</div>
+                                    <div class="text-xs text-gray-500 mt-1">从外部世界/人际互动中获取能量</div>
+                                </div>
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('I', this)" data-value="I">
+                                    <div class="text-2xl mb-2">📚</div>
+                                    <div class="font-bold text-gray-800">I 内向</div>
+                                    <div class="text-xs text-gray-500 mt-1">从内心世界/独处思考中获取能量</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- S/N 维度 -->
+                        <div class="mbti-dimension">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-medium text-gray-700">认知方式</span>
+                                <span class="text-xs text-gray-500" id="sn-label">未选择</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('S', this)" data-value="S">
+                                    <div class="text-2xl mb-2">🔍</div>
+                                    <div class="font-bold text-gray-800">S 实感</div>
+                                    <div class="text-xs text-gray-500 mt-1">关注具体细节、实际经验、当下现实</div>
+                                </div>
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('N', this)" data-value="N">
+                                    <div class="text-2xl mb-2">💡</div>
+                                    <div class="font-bold text-gray-800">N 直觉</div>
+                                    <div class="text-xs text-gray-500 mt-1">关注整体模式、未来可能、抽象概念</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- T/F 维度 -->
+                        <div class="mbti-dimension">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-medium text-gray-700">决策方式</span>
+                                <span class="text-xs text-gray-500" id="tf-label">未选择</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('T', this)" data-value="T">
+                                    <div class="text-2xl mb-2">⚖️</div>
+                                    <div class="font-bold text-gray-800">T 思考</div>
+                                    <div class="text-xs text-gray-500 mt-1">基于逻辑、客观分析、因果推理</div>
+                                </div>
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('F', this)" data-value="F">
+                                    <div class="text-2xl mb-2">💝</div>
+                                    <div class="font-bold text-gray-800">F 情感</div>
+                                    <div class="text-xs text-gray-500 mt-1">基于价值观、人际和谐、共情理解</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- J/P 维度 -->
+                        <div class="mbti-dimension">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-medium text-gray-700">生活方式</span>
+                                <span class="text-xs text-gray-500" id="jp-label">未选择</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('J', this)" data-value="J">
+                                    <div class="text-2xl mb-2">📅</div>
+                                    <div class="font-bold text-gray-800">J 判断</div>
+                                    <div class="text-xs text-gray-500 mt-1">喜欢计划、结构清晰、目标导向、早做决定</div>
+                                </div>
+                                <div class="mbti-option p-4 border-2 border-gray-200 rounded-xl text-center" onclick="selectMBTI('P', this)" data-value="P">
+                                    <div class="text-2xl mb-2">🌊</div>
+                                    <div class="font-bold text-gray-800">P 知觉</div>
+                                    <div class="text-xs text-gray-500 mt-1">喜欢灵活、随机应变、探索选项、保持开放</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-purple-50 rounded-lg border border-purple-200 hidden" id="mbti-result">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-600 mb-1">你的MBTI类型</div>
+                            <div class="text-3xl font-black text-purple-600 mb-2" id="mbti-type">----</div>
+                            <div class="text-sm text-gray-700" id="mbti-desc">请完成四个维度的选择</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 档案摘要预览 -->
+                <div id="profile-preview" class="hidden glass-card rounded-2xl p-6 shadow-lg bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+                    <h4 class="font-bold text-indigo-900 mb-3 flex items-center">
+                        <span class="mr-2">📊</span> 档案摘要
+                    </h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">学校档次：</span>
+                            <span id="preview-tier" class="font-bold text-indigo-700"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">专业：</span>
+                            <span id="preview-major" class="font-bold text-gray-800"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">毕业年份：</span>
+                            <span id="preview-grad" class="font-bold text-gray-800"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">MBTI：</span>
+                            <span id="preview-mbti" class="font-bold text-purple-600">未测</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4 pb-8">
+                    <button onclick="completeLayer(0)" id="btn-layer-0" class="px-8 py-3 bg-gray-300 text-gray-500 rounded-full font-bold cursor-not-allowed transition-all" disabled>
+                        完成档案建立，进入深度评估
+                    </button>
+                    <p id="layer-0-error" class="text-red-500 text-sm mt-2 hidden">请完成所有必填项（标*）</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第一层：深度自我认知 -->
+        <div id="layer-1" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <span class="inline-block px-4 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4">第一层 · 深度认知</span>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">多维度自我评估</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    从性格特质、认知风格、职业价值观、抗压能力、学习偏好五个维度深度了解自己
+                </p>
+            </div>
+
+            <div class="max-w-5xl mx-auto space-y-8">
+                
+                <!-- 维度1：性格特质 -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">🧠</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">性格特质与社交偏好</h3>
+                            <p class="text-sm text-gray-500">这会影响你适合团队协作还是独立工作</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="question-block">
+                            <p class="text-gray-700 font-medium mb-4">1. 在团队项目中，你通常扮演什么角色？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <button onclick="selectDeepOption(this, 'team_role', 'leader')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition">
+                                    <div class="font-semibold mb-1">领导者/组织者</div>
+                                    <div class="text-xs text-gray-500">主动分工、推动进度、协调冲突</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'team_role', 'ideator')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition">
+                                    <div class="font-semibold mb-1">创意者/策划者</div>
+                                    <div class="text-xs text-gray-500">提出想法、设计框架、解决难题</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'team_role', 'executor')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition">
+                                    <div class="font-semibold mb-1">执行者/完善者</div>
+                                    <div class="text-xs text-gray-500">落实细节、检查质量、确保交付</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'team_role', 'supporter')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition">
+                                    <div class="font-semibold mb-1">支持者/协调者</div>
+                                    <div class="text-xs text-gray-500">倾听他人、维护和谐、提供帮助</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="question-block border-t pt-6">
+                            <p class="text-gray-700 font-medium mb-4">2. 面对社交场合，你的能量变化是？</p>
+                            <div class="space-y-3">
+                                <button onclick="selectDeepOption(this, 'social_energy', 'gain')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition flex items-center">
+                                    <span class="text-2xl mr-4">🔋</span>
+                                    <div>
+                                        <div class="font-semibold">社交充电型</div>
+                                        <div class="text-xs text-gray-500">与人交流让我精力充沛，独处反而感到无聊</div>
+                                    </div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'social_energy', 'drain')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition flex items-center">
+                                    <span class="text-2xl mr-4">🪫</span>
+                                    <div>
+                                        <div class="font-semibold">社交耗电型</div>
+                                        <div class="text-xs text-gray-500">长时间社交后需要独处恢复，深度交流优于泛泛之交</div>
+                                    </div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'social_energy', 'context')" class="option-btn w-full p-4 border-2 border-gray-200 rounded-xl text-left hover:border-blue-400 transition flex items-center">
+                                    <span class="text-2xl mr-4">⚖️</span>
+                                    <div>
+                                        <div class="font-semibold">情境依赖型</div>
+                                        <div class="text-xs text-gray-500">与熟悉的人相处充电，与陌生人相处耗电</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 维度2：认知与决策风格 -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">⚡</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">认知风格与问题解决</h3>
+                            <p class="text-sm text-gray-500">这决定了你处理信息和做决策的方式</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="question-block">
+                            <p class="text-gray-700 font-medium mb-4">3. 面对复杂问题，你的第一反应是？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <button onclick="selectDeepOption(this, 'problem_approach', 'analyze')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-green-400 transition">
+                                    <div class="text-2xl mb-2">🔬</div>
+                                    <div class="font-semibold text-sm">拆解分析</div>
+                                    <div class="text-xs text-gray-500 mt-1">分解成小问题，逐一攻克</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'problem_approach', 'intuit')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-green-400 transition">
+                                    <div class="text-2xl mb-2">🎯</div>
+                                    <div class="font-semibold text-sm">直觉洞察</div>
+                                    <div class="text-xs text-gray-500 mt-1">寻找模式和本质，快速定位关键</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'problem_approach', 'collab')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-green-400 transition">
+                                    <div class="text-2xl mb-2">🤝</div>
+                                    <div class="font-semibold text-sm">求助讨论</div>
+                                    <div class="text-xs text-gray-500 mt-1">寻求他人意见，集体智慧解决</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="question-block border-t pt-6">
+                            <p class="text-gray-700 font-medium mb-4">4. 你更信任哪种决策依据？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button onclick="selectDeepOption(this, 'decision_style', 'logic')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-green-400 transition">
+                                    <div class="flex items-center mb-2">
+                                        <span class="font-bold text-lg mr-2">逻辑与数据</span>
+                                        <span class="text-xs bg-gray-100 px-2 py-1 rounded">客观</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">基于事实、数据、因果推理，追求最优解</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'decision_style', 'value')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-green-400 transition">
+                                    <div class="flex items-center mb-2">
+                                        <span class="font-bold text-lg mr-2">价值观与感受</span>
+                                        <span class="text-xs bg-gray-100 px-2 py-1 rounded">主观</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">考虑对人的影响、道德考量、内心认同度</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 维度3：职业价值观 -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">💎</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">职业价值观与动机</h3>
+                            <p class="text-sm text-gray-500">了解什么真正驱动你工作</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="question-block">
+                            <p class="text-gray-700 font-medium mb-4">5. 如果只能选择三个，你最看重工作的哪些方面？（多选）</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="values-multi">
+                                <button onclick="toggleMultiSelect(this, 'values', 'income')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    💰 高收入
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'stability')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    🛡️ 稳定性
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'growth')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    📈 成长空间
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'meaning')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    🌟 意义感
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'autonomy')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    🎨 自主性
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'recognition')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    🏆 社会认可
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'balance')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    ⚖️ 工作生活平衡
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'creativity')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    ✨ 创造性
+                                </button>
+                                <button onclick="toggleMultiSelect(this, 'values', 'helping')" class="option-btn p-3 border-2 border-gray-200 rounded-lg text-center hover:border-purple-400 transition text-sm">
+                                    🤝 帮助他人
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2 text-center">已选择 <span id="values-count">0</span>/3</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 维度4：理想工作环境（极端场景版） -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg border-2 border-orange-200">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">🏢</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">理想工作环境：极端场景测试</h3>
+                            <p class="text-sm text-gray-500">想象以下极端工作场景，选择你最能接受或最向往的那种</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-8">
+                        <!-- 场景A：高压投行 vs 悠闲档案 -->
+                        <div class="question-block">
+                            <p class="text-gray-700 font-medium mb-4 text-lg">6. 以下两个极端场景，你更倾向于哪种工作节奏？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <button onclick="selectDeepOption(this, 'work_env', 'high_pressure')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🔥</span>
+                                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">高压高回报</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">投行/咨询节奏</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 每周80+小时工作，凌晨2点下班常态</li>
+                                        <li>• 随时待命，客户一个电话立即响应</li>
+                                        <li>• 年薪百万但无个人生活时间</li>
+                                        <li>• 高压下快速成长，3年抵别人10年经验</li>
+                                    </ul>
+                                    <div class="text-xs text-red-600 font-medium">适合：追求极致成就、抗压极强、短期冲刺型</div>
+                                </button>
+
+                                <button onclick="selectDeepOption(this, 'work_env', 'relaxed')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🌿</span>
+                                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">稳定平衡</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">体制内/档案管理</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 朝九晚五，几乎不加班，到点走人</li>
+                                        <li>• 工作流程固定，几十年如一日</li>
+                                        <li>• 年薪10-15万但极其稳定</li>
+                                        <li>• 有大量时间发展爱好和陪伴家人</li>
+                                    </ul>
+                                    <div class="text-xs text-green-600 font-medium">适合：重视生活质量、规律作息、长期稳定型</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 场景B：开放共创 vs 独立封闭 -->
+                        <div class="question-block border-t pt-8">
+                            <p class="text-gray-700 font-medium mb-4 text-lg">7. 你更能接受哪种物理工作环境？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <button onclick="selectDeepOption(this, 'work_env', 'open_office')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">👥</span>
+                                        <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">开放协作</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">互联网大厂开放办公</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 无隔断大平层，100人同层办公</li>
+                                        <li>• 随时被同事打断，频繁头脑风暴</li>
+                                        <li>• 透明玻璃会议室，全开放式交流</li>
+                                        <li>• 团建、聚餐、破冰活动每周都有</li>
+                                    </ul>
+                                    <div class="text-xs text-blue-600 font-medium">适合：社交型、需要灵感碰撞、喜欢热闹</div>
+                                </button>
+
+                                <button onclick="selectDeepOption(this, 'work_env', 'remote')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🏠</span>
+                                        <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">独立自由</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">远程办公/独立工作室</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 在家办公，一周只见客户一次</li>
+                                        <li>• 完全自主安排时间，无人监督</li>
+                                        <li>• 通过邮件/Slack异步沟通</li>
+                                        <li>• 可能连续几天不说话，极度安静</li>
+                                    </ul>
+                                    <div class="text-xs text-purple-600 font-medium">适合：自律性强、内向型、深度工作需求</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 场景C：规则明确 vs 模糊创新 -->
+                        <div class="question-block border-t pt-8">
+                            <p class="text-gray-700 font-medium mb-4 text-lg">8. 你更喜欢哪种工作确定性？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <button onclick="selectDeepOption(this, 'work_env', 'structured')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">📋</span>
+                                        <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-bold">规则明确</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">国企/外企流程岗</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• SOP手册厚达500页，每件事有标准流程</li>
+                                        <li>• 层级分明，汇报线清晰，不越级</li>
+                                        <li>• 年度目标年初定下，全年不变</li>
+                                        <li>• 创新空间有限，但出错率极低</li>
+                                    </ul>
+                                    <div class="text-xs text-gray-600 font-medium">适合：风险厌恶、执行力强、追求确定性</div>
+                                </button>
+
+                                <button onclick="selectDeepOption(this, 'work_env', 'chaotic')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🚀</span>
+                                        <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold">混乱创新</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">早期创业公司</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 岗位职责模糊，今天做产品明天做销售</li>
+                                        <li>• 公司方向一月一变，随时 pivot</li>
+                                        <li>• 没有流程，所有事靠自己摸索</li>
+                                        <li>• 可能公司下个月就倒闭，也可能上市</li>
+                                    </ul>
+                                    <div class="text-xs text-orange-600 font-medium">适合：适应力强、多面手、享受不确定性</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 场景D：重复熟练 vs 持续学习 -->
+                        <div class="question-block border-t pt-8">
+                            <p class="text-gray-700 font-medium mb-4 text-lg">9. 你更能接受哪种技能使用方式？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <button onclick="selectDeepOption(this, 'work_env', 'mastery')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🎯</span>
+                                        <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs font-bold">精通专精</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">匠人/专家路线</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 10年只做一件事（如：只写Java代码）</li>
+                                        <li>• 重复练习直到成为行业顶尖</li>
+                                        <li>• 工作内容高度重复但追求极致</li>
+                                        <li>• 成为"寿司之神"那样的专才</li>
+                                    </ul>
+                                    <div class="text-xs text-teal-600 font-medium">适合：专注持久、享受深度、不喜变化</div>
+                                </button>
+
+                                <button onclick="selectDeepOption(this, 'work_env', 'variety')" class="extreme-scenario p-6 rounded-2xl text-left group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-3xl">🎪</span>
+                                        <span class="px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-bold">多变多样</span>
+                                    </div>
+                                    <h4 class="font-bold text-gray-800 mb-2 text-lg">自由职业/项目制</h4>
+                                    <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                                        <li>• 这个月做教育，下个月做金融</li>
+                                        <li>• 每半年学一门新技能，旧技能迅速过时</li>
+                                        <li>• 没有舒适区，永远在挑战陌生领域</li>
+                                        <li>• 什么都懂一点，但都不精通</li>
+                                    </ul>
+                                    <div class="text-xs text-pink-600 font-medium">适合：好奇心强、适应快、厌倦重复</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 维度5：抗压与适应性 -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">💪</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">抗压能力与风险偏好</h3>
+                            <p class="text-sm text-gray-500">了解你应对不确定性的方式</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="question-block">
+                            <p class="text-gray-700 font-medium mb-4">10. 面对 deadline 压力，你的表现通常是？</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <button onclick="selectDeepOption(this, 'pressure_response', 'thrive')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-red-400 transition">
+                                    <div class="text-2xl mb-2">🔥</div>
+                                    <div class="font-semibold text-sm">越战越勇</div>
+                                    <div class="text-xs text-gray-500 mt-1">压力下效率提升，喜欢紧迫感</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'pressure_response', 'manage')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-red-400 transition">
+                                    <div class="text-2xl mb-2">🧘</div>
+                                    <div class="font-semibold text-sm">从容应对</div>
+                                    <div class="text-xs text-gray-500 mt-1">提前规划，按部就班完成</div>
+                                </button>
+                                <button onclick="selectDeepOption(this, 'pressure_response', 'avoid')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-center hover:border-red-400 transition">
+                                    <div class="text-2xl mb-2">😰</div>
+                                    <div class="font-semibold text-sm">焦虑回避</div>
+                                    <div class="text-xs text-gray-500 mt-1">压力导致拖延，需要支持系统</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="question-block border-t pt-6">
+                            <p class="text-gray-700 font-medium mb-4">11. 对于职业风险，你的态度是？</p>
+                            <div class="px-4 py-6 bg-gray-50 rounded-xl">
+                                <div class="flex justify-between text-xs text-gray-500 mb-2 text-center">
+                                    <span class="w-1/5">极度保守<br>公务员/国企</span>
+                                    <span class="w-1/5">稳健型<br>大厂/外企</span>
+                                    <span class="w-1/5 text-indigo-600 font-bold">平衡型</span>
+                                    <span class="w-1/5">进取型<br>创业公司</span>
+                                    <span class="w-1/5">激进型<br>创业/投资</span>
+                                </div>
+                                <input type="range" min="1" max="5" value="3" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" 
+                                    oninput="updateRiskPreference(this.value)" id="risk-slider">
+                                <div class="text-center mt-4 text-lg font-bold text-indigo-600" id="risk-label">稳健偏进取</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 维度6：学习与发展偏好 -->
+                <div class="assessment-card glass-card rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-white text-xl mr-4">📚</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">学习风格与发展偏好</h3>
+                            <p class="text-sm text-gray-500">了解你如何获得新技能</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block">
+                        <p class="text-gray-700 font-medium mb-4">12. 你更倾向于通过哪种方式学习新技能？</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="selectDeepOption(this, 'learning_style', 'theory')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-yellow-400 transition">
+                                <div class="flex items-start">
+                                    <span class="text-2xl mr-3">📖</span>
+                                    <div>
+                                        <div class="font-semibold">系统理论学习</div>
+                                        <div class="text-xs text-gray-500 mt-1">先掌握体系框架，再实践应用（如上课、读书）</div>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="selectDeepOption(this, 'learning_style', 'practice')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-yellow-400 transition">
+                                <div class="flex items-start">
+                                    <span class="text-2xl mr-3">🔨</span>
+                                    <div>
+                                        <div class="font-semibold">实践中学习</div>
+                                        <div class="text-xs text-gray-500 mt-1">边做边学，从错误中总结经验（如项目、实习）</div>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="selectDeepOption(this, 'learning_style', 'mentor')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-yellow-400 transition">
+                                <div class="flex items-start">
+                                    <span class="text-2xl mr-3">👨‍🏫</span>
+                                    <div>
+                                        <div class="font-semibold">导师指导式</div>
+                                        <div class="text-xs text-gray-500 mt-1">跟随经验丰富者，通过观察和指导成长</div>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="selectDeepOption(this, 'learning_style', 'peer')" class="option-btn p-4 border-2 border-gray-200 rounded-xl text-left hover:border-yellow-400 transition">
+                                <div class="flex items-start">
+                                    <span class="text-2xl mr-3">👥</span>
+                                    <div>
+                                        <div class="font-semibold">同伴互助式</div>
+                                        <div class="text-xs text-gray-500 mt-1">通过小组讨论、分享交流、社群学习</div>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 完成按钮 -->
+                <div class="text-center pt-4 pb-8">
+                    <button onclick="completeLayer(1)" id="btn-layer-1" class="px-8 py-3 bg-gray-300 text-gray-500 rounded-full font-bold cursor-not-allowed transition-all" disabled>
+                        完成深度评估，进入兴趣测评
+                    </button>
+                    <p class="text-gray-500 text-sm mt-2">已完成 <span id="deep-progress">0</span>/12 个维度</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二层：RIASEC兴趣测评（完整版+结论） -->
+        <div id="layer-2" class="hidden fade-in">
+            <div class="text-center mb-12">
+                <span class="inline-block px-4 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-4">第二层</span>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">霍兰德兴趣测评</h2>
+                <p class="text-gray-600">基于RIASEC理论，发现你的职业兴趣代码</p>
+            </div>
+
+            <div class="flex justify-center mb-12">
+                <div class="relative w-96 h-96">
+                    <svg viewBox="0 0 400 400" class="w-full h-full">
+                        <!-- 背景网格 -->
+                        <polygon points="200,50 350,125 350,275 200,350 50,275 50,125" fill="none" stroke="#e5e7eb" stroke-width="2"/>
+                        <polygon points="200,100 300,150 300,250 200,300 100,250 100,150" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="5,5"/>
+                        <polygon points="200,150 250,175 250,225 200,250 150,225 150,175" fill="none" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+                        
+                        <!-- 坐标轴 -->
+                        <line x1="200" y1="50" x2="200" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+                        <line x1="50" y1="275" x2="350" y2="125" stroke="#e5e7eb" stroke-width="1"/>
+                        <line x1="350" y1="275" x2="50" y2="125" stroke="#e5e7eb" stroke-width="1"/>
+                        
+                        <!-- 动态数据层 -->
+                        <polygon id="radar-chart" points="200,200 200,200 200,200 200,200 200,200 200,200" fill="rgba(99, 102, 241, 0.3)" stroke="#6366f1" stroke-width="3"/>
+                        
+                        <!-- 数据点 -->
+                        <circle id="point-R" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        <circle id="point-I" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        <circle id="point-A" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        <circle id="point-S" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        <circle id="point-E" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        <circle id="point-C" cx="200" cy="200" r="4" fill="#6366f1" class="hidden"/>
+                        
+                        <!-- 标签 -->
+                        <text x="200" y="35" text-anchor="middle" class="font-bold fill-gray-700 text-sm">现实型 (R)</text>
+                        <text x="370" y="120" text-anchor="middle" class="font-bold fill-gray-700 text-sm">研究型 (I)</text>
+                        <text x="370" y="295" text-anchor="middle" class="font-bold fill-gray-700 text-sm">艺术型 (A)</text>
+                        <text x="200" y="375" text-anchor="middle" class="font-bold fill-gray-700 text-sm">社会型 (S)</text>
+                        <text x="30" y="295" text-anchor="middle" class="font-bold fill-gray-700 text-sm">企业型 (E)</text>
+                        <text x="30" y="120" text-anchor="middle" class="font-bold fill-gray-700 text-sm">常规型 (C)</text>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="text-center bg-white/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
+                            <div id="holland-code-display" class="text-4xl font-black text-indigo-600 mb-1">???</div>
+                            <div class="text-sm text-gray-500">你的霍兰德代码</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIASEC 完整问题集 -->
+            <div class="max-w-4xl mx-auto space-y-6" id="riasec-questions">
+                
+                <!-- R 现实型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-red-500" data-type="R">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-red-600 font-bold">R</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">现实型 (Realistic)</h4>
+                            <p class="text-xs text-gray-500">喜欢动手操作、具体任务、户外工作</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🔧</span> 使用工具修理机械设备
+                        </button>
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🏃</span> 户外运动（登山、骑行、露营）
+                        </button>
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🛠️</span> 组装模型、木工或手工制作
+                        </button>
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🚗</span> 操作机械、驾驶或维修车辆
+                        </button>
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🌾</span> 园艺、种植或养殖活动
+                        </button>
+                        <button onclick="toggleRiasec(this, 'R', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-red-50 hover:border-red-300 transition text-sm flex items-center">
+                            <span class="mr-2">🏗️</span> 建筑、装修或工程类工作
+                        </button>
+                    </div>
+                </div>
+
+                <!-- I 研究型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-teal-500" data-type="I">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-teal-600 font-bold">I</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">研究型 (Investigative)</h4>
+                            <p class="text-xs text-gray-500">喜欢思考分析、解决问题、探索理解</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">🧮</span> 解数学难题或逻辑推理题
+                        </button>
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">🔬</span> 做科学实验或观察自然现象
+                        </button>
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">📊</span> 分析数据、编程或建立模型
+                        </button>
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">📚</span> 阅读学术论文或科普书籍
+                        </button>
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">🔍</span> 独立研究某个复杂问题
+                        </button>
+                        <button onclick="toggleRiasec(this, 'I', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-teal-50 hover:border-teal-300 transition text-sm flex items-center">
+                            <span class="mr-2">💻</span> 学习新技术或编程语言
+                        </button>
+                    </div>
+                </div>
+
+                <!-- A 艺术型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-yellow-500" data-type="A">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-yellow-600 font-bold">A</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">艺术型 (Artistic)</h4>
+                            <p class="text-xs text-gray-500">喜欢创造表达、非结构化活动、审美体验</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎨</span> 绘画、素描或数字艺术创作
+                        </button>
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎵</span> 演奏乐器、作曲或音乐欣赏
+                        </button>
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">✍️</span> 写作（小说、诗歌、剧本）
+                        </button>
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎭</span> 表演戏剧、舞蹈或拍摄短视频
+                        </button>
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎨</span> 设计（服装、室内、平面）
+                        </button>
+                        <button onclick="toggleRiasec(this, 'A', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-yellow-50 hover:border-yellow-300 transition text-sm flex items-center">
+                            <span class="mr-2">💡</span> 提出创新点子或概念设计
+                        </button>
+                    </div>
+                </div>
+
+                <!-- S 社会型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-emerald-500" data-type="S">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-emerald-600 font-bold">S</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">社会型 (Social)</h4>
+                            <p class="text-xs text-gray-500">喜欢帮助他人、教导培训、服务社会</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">👨‍🏫</span> 辅导他人学习或解答问题
+                        </button>
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">🤝</span> 参加志愿服务或社区活动
+                        </button>
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">👶</span> 照顾儿童、老人或病人
+                        </button>
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">🗣️</span> 调解矛盾或提供心理咨询
+                        </button>
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">👥</span> 组织团队活动或带领大家
+                        </button>
+                        <button onclick="toggleRiasec(this, 'S', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-emerald-50 hover:border-emerald-300 transition text-sm flex items-center">
+                            <span class="mr-2">❤️</span> 帮助有困难的人解决问题
+                        </button>
+                    </div>
+                </div>
+
+                <!-- E 企业型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-rose-500" data-type="E">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-rose-600 font-bold">E</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">企业型 (Enterprising)</h4>
+                            <p class="text-xs text-gray-500">喜欢领导影响、说服他人、追求成就</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎯</span> 领导团队完成项目目标
+                        </button>
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">💼</span> 销售产品或说服他人接受观点
+                        </button>
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">🚀</span> 创业或组织商业活动
+                        </button>
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">🎤</span> 竞选学生干部或公开发言
+                        </button>
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">📈</span> 制定目标并推动团队达成
+                        </button>
+                        <button onclick="toggleRiasec(this, 'E', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-rose-50 hover:border-rose-300 transition text-sm flex items-center">
+                            <span class="mr-2">🤝</span> 谈判、辩论或影响他人决策
+                        </button>
+                    </div>
+                </div>
+
+                <!-- C 常规型 -->
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-violet-500" data-type="C">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-violet-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-violet-600 font-bold">C</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">常规型 (Conventional)</h4>
+                            <p class="text-xs text-gray-500">喜欢有序规范、数据处理、细节精确</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">📁</span> 整理文件、归档或数据录入
+                        </button>
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">📊</span> 使用Excel处理表格和数据
+                        </button>
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">✅</span> 按照标准流程精确操作
+                        </button>
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">💰</span> 管理财务、编制预算或记账
+                        </button>
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">📝</span> 撰写规范文档或报告
+                        </button>
+                        <button onclick="toggleRiasec(this, 'C', 2)" class="riasec-btn p-3 border-2 border-gray-200 rounded-lg text-left hover:bg-violet-50 hover:border-violet-300 transition text-sm flex items-center">
+                            <span class="mr-2">🗂️</span> 建立系统、分类或数据库
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生成结果按钮 -->
+            <div class="text-center mt-12 mb-8">
+                <button onclick="calculateHollandCode()" id="btn-calculate-holland" class="px-8 py-4 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-full font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    生成我的霍兰德代码与解析
+                </button>
+            </div>
+
+            <!-- 霍兰德代码结论展示区域（动态生成） -->
+            <div id="holland-conclusion" class="hidden max-w-4xl mx-auto">
+                <!-- 结果卡片 -->
+                <div class="holland-result-card mb-8">
+                    <div class="text-center mb-6">
+                        <div class="text-white/80 text-sm mb-2">你的霍兰德职业兴趣代码</div>
+                        <div class="text-6xl font-black mb-4 tracking-wider" id="result-code">RIA</div>
+                        <div class="flex justify-center gap-2 flex-wrap" id="type-badges">
+                            <!-- 动态生成类型标签 -->
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <div class="font-bold mb-2 text-yellow-300">主导特质</div>
+                            <div id="dominant-trait">现实型 - 动手能力强，喜欢具体任务</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <div class="font-bold mb-2 text-yellow-300">辅助特质</div>
+                            <div id="secondary-trait">研究型 - 善于分析思考</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <div class="font-bold mb-2 text-yellow-300">第三特质</div>
+                            <div id="tertiary-trait">艺术型 - 具有创造力</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详细解析 -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- 性格解析 -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mr-2 text-sm">📊</span>
+                            代码解析
+                        </h3>
+                        <div class="space-y-4 text-sm text-gray-600" id="code-analysis">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 适合职业 -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mr-2 text-sm">💼</span>
+                            推荐职业方向
+                        </h3>
+                        <div class="space-y-3" id="career-suggestions">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 发展建议 -->
+                <div class="glass-card p-6 rounded-2xl mb-8 border-l-4 border-indigo-500">
+                    <h3 class="font-bold text-xl text-gray-800 mb-4 flex items-center">
+                        <span class="w-8 h-8 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center mr-2 text-sm">💡</span>
+                        个人发展建议
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6 text-sm text-gray-600" id="development-advice">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 继续按钮 -->
+                <div class="text-center pb-8">
+                    <button onclick="completeLayer(2)" class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+                        查看匹配的职业机会 →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三层：职业匹配 -->
+        <div id="layer-3" class="hidden fade-in">
+            <div class="text-center mb-8">
+                <span class="inline-block px-4 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold mb-4">第三层</span>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">智能职业匹配</h2>
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
+                    <span id="match-tier-badge" class="tier-badge"></span>
+                    <span id="match-major-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700"></span>
+                    <span id="match-holland-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700"></span>
+                </div>
+                <p class="text-gray-600 max-w-2xl mx-auto" id="match-strategy-desc"></p>
+            </div>
+
+            <div class="max-w-6xl mx-auto mb-6 flex flex-wrap gap-2 justify-center">
+                <button onclick="filterCareers('all')" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 text-white transition">全部推荐</button>
+                <button onclick="filterCareers('high-match')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition">高度匹配</button>
+                <button onclick="filterCareers('major-related')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition">专业相关</button>
+                <button onclick="filterCareers('accessible')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition">学历友好</button>
+            </div>
+
+            <div id="career-recommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 max-w-6xl mx-auto">
+                <!-- 动态生成 -->
+            </div>
+
+            <div class="text-center">
+                <button onclick="completeLayer(3)" class="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-full font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+                    确认感兴趣的职业方向
+                </button>
+            </div>
+        </div>
+
+        <!-- 第四层：路径规划 -->
+        <div id="layer-4" class="hidden fade-in">
+            <div class="text-center mb-12">
+                <span class="inline-block px-4 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-semibold mb-4">第四层</span>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">职业发展路径</h2>
+                <p class="text-gray-600">制定从现状到目标的具体行动计划</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto relative">
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-indigo-300 to-purple-300"></div>
+                
+                <div class="relative flex items-center justify-between mb-12">
+                    <div class="w-5/12 text-right pr-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">短期目标（1-2年）</h3>
+                        <div class="glass-card p-4 rounded-xl inline-block text-left">
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-indigo-500"> 完成基础技能学习</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-indigo-500"> 参加相关实习或项目</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-indigo-500"> 建立行业人脉网络</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 bg-indigo-500 rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center text-white font-bold">1</div>
+                    <div class="w-5/12 pl-8">
+                        <div class="text-sm text-gray-500">当前阶段</div>
+                        <div class="font-semibold text-indigo-600">基础构建期</div>
+                    </div>
+                </div>
+
+                <div class="relative flex items-center justify-between mb-12">
+                    <div class="w-5/12 text-right pr-8">
+                        <div class="text-sm text-gray-500">发展阶段</div>
+                        <div class="font-semibold text-purple-600">能力提升期</div>
+                    </div>
+                    <div class="w-8 h-8 bg-purple-500 rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center text-white font-bold">2</div>
+                    <div class="w-5/12 pl-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">中期目标（3-5年）</h3>
+                        <div class="glass-card p-4 rounded-xl inline-block">
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-purple-500"> 获得专业资格认证</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-purple-500"> 积累核心工作经验</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-purple-500"> 建立个人专业品牌</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative flex items-center justify-between">
+                    <div class="w-5/12 text-right pr-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">长期愿景（5-10年）</h3>
+                        <div class="glass-card p-4 rounded-xl inline-block text-left">
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-pink-500"> 成为领域专家或管理者</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-pink-500"> 实现职业与生活的平衡</li>
+                                <li class="flex items-center"><input type="checkbox" class="mr-2 accent-pink-500"> 持续影响与贡献行业</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 bg-pink-500 rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center text-white font-bold">3</div>
+                    <div class="w-5/12 pl-8">
+                        <div class="text-sm text-gray-500">成熟阶段</div>
+                        <div class="font-semibold text-pink-600">价值实现期</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto mt-16 glass-card p-8 rounded-2xl">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">生成我的专属行动计划</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">目标行业</label>
+                        <input type="text" id="target-industry" placeholder="例如：人工智能、金融、教育..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <button onclick="generateActionPlan()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-lg font-bold shadow-lg hover:shadow-xl transition-all">
+                        生成详细行动计划
+                    </button>
+                </div>
+                
+                <div id="generated-plan" class="mt-6 hidden p-4 bg-white rounded-lg border border-gray-200"></div>
+            </div>
+
+            <div class="text-center mt-12">
+                <button onclick="completeLayer(4)" class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
+                    完成职业规划
+                </button>
+            </div>
+        </div>
+
+        <!-- 完成页面 -->
+        <div id="completion-page" class="hidden fade-in text-center py-20">
+            <div class="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-8 text-white text-4xl shadow-2xl animate-bounce">✓</div>
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">恭喜你完成职业探索！</h2>
+            <p class="text-xl text-gray-600 mb-8">你已经构建了完整的职业发展蓝图</p>
+            
+            <div class="max-w-3xl mx-auto glass-card p-8 rounded-2xl text-left mb-8">
+                <h3 class="font-bold text-lg mb-6 text-gray-800 border-b pb-2">你的完整职业档案</h3>
+                <div id="final-summary" class="space-y-4 text-gray-600">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <div class="flex justify-center space-x-4">
+                <button onclick="location.reload()" class="px-6 py-3 border-2 border-indigo-600 text-indigo-600 rounded-full font-bold hover:bg-indigo-50 transition">
+                    重新探索
+                </button>
+                <button onclick="window.print()" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full font-bold shadow-lg hover:shadow-xl transition">
+                    保存/打印报告
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 全局状态管理
+        let currentLayer = 0;
+        let userData = {
+            age: null,
+            status: '',
+            schoolTier: '',
+            schoolTierName: '',
+            schoolName: '',
+            major: '',
+            enrollmentYear: '',
+            graduationYear: '',
+            majorRelevance: null,
+            mbti: { E: null, I: null, S: null, N: null, T: null, F: null, J: null, P: null },
+            mbtiType: '',
+            
+            deepAssessment: {
+                team_role: null,
+                social_energy: null,
+                problem_approach: null,
+                decision_style: null,
+                values: [],
+                work_env: null,
+                pressure_response: null,
+                risk_preference: 3,
+                learning_style: null
+            },
+            
+            riasec: { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 },
+            hollandCode: '',
+            selectedCareers: []
+        };
+
+        // 霍兰德代码数据库
+        const hollandDatabase = {
+            'RIA': {
+                name: '现实-研究-艺术型',
+                traits: ['动手能力强', '善于分析', '有创造力'],
+                careers: ['建筑师', '工业设计师', '工程师', '技术插画师', '飞行员'],
+                desc: '你喜欢将技术能力与创造性思维结合，适合需要既动手又动脑的工作。你既能解决技术难题，又能提出创新方案。',
+                advice: ['加强技术技能的同时培养审美能力', '寻找需要解决复杂技术问题的创意岗位', '考虑工程与设计交叉领域']
+            },
+            'RIS': {
+                name: '现实-研究-社会型',
+                traits: ['技术能力强', '善于分析', '乐于助人'],
+                careers: ['医学技术员', '康复工程师', '科学教师', '兽医', '环境工程师'],
+                desc: '你具有技术背景，但更希望用这些技能帮助他人。你适合医疗、教育或环保等既有技术要求又有社会价值的领域。',
+                advice: ['考虑医疗或教育行业的技术岗位', '培养沟通技巧以更好服务他人', '关注健康科技或教育科技领域']
+            },
+            'RSE': {
+                name: '现实-社会-企业型',
+                traits: ['动手能力强', '善于沟通', '有领导力'],
+                careers: ['生产主管', '项目经理', '销售工程师', '体育教练', '餐饮管理'],
+                desc: '你擅长实际操作，同时具有领导和管理能力。你适合需要技术背景的管理岗位，或需要现场协调的工作。',
+                advice: ['培养管理和领导技能', '寻找技术管理复合岗位', '考虑运营管理或项目管理方向']
+            },
+            'IAS': {
+                name: '研究-艺术-社会型',
+                traits: ['善于研究', '富有创意', '关心他人'],
+                careers: ['心理学家', '教育顾问', '科学作家', '医学插画师', '研究员'],
+                desc: '你具有深厚的研究能力和创造力，同时关心人类福祉。你适合需要深入理解人性并创造解决方案的工作。',
+                advice: ['考虑学术或咨询行业', '培养写作和表达能力', '关注心理健康或教育创新领域']
+            },
+            'IAR': {
+                name: '研究-艺术-现实型',
+                traits: ['分析能力强', '创造力丰富', '动手能力好'],
+                careers: ['建筑设计师', '产品设计师', '数据可视化专家', '游戏开发者', '发明家'],
+                desc: '你善于将抽象概念转化为具体实现，既有理论深度又有实践能力。你适合创新设计或研发类工作。',
+                advice: ['加强编程或设计工具技能', '寻找研发或创新实验室岗位', '考虑创业或自由职业']
+            },
+            'SAE': {
+                name: '社会-艺术-企业型',
+                traits: ['善于沟通', '富有创意', '有影响力'],
+                careers: ['公关经理', '培训师', '教育创业者', '人力资源总监', '非营利组织负责人'],
+                desc: '你具有强烈的社会使命感和创造力，同时善于组织和领导。你适合教育、公益或需要影响力的岗位。',
+                advice: ['培养演讲和培训技能', '考虑教育科技或社会企业', '建立个人品牌和影响力']
+            },
+            'SEA': {
+                name: '社会-企业-艺术型',
+                traits: ['关心他人', '有领导力', '富有创意'],
+                careers: ['市场营销总监', '公关专家', '教育产品经理', '社会活动家', '创业者'],
+                desc: '你善于理解他人需求，具有商业头脑和创造力。你适合需要洞察人性并创造商业价值的岗位。',
+                advice: ['学习市场营销和品牌建设', '培养数据分析和创意能力', '考虑用户研究或产品管理']
+            },
+            'ECS': {
+                name: '企业-常规-社会型',
+                traits: ['有领导力', '注重细节', '善于服务'],
+                careers: ['行政经理', '客户服务总监', '运营主管', '人力资源经理', '银行经理'],
+                desc: '你具有商业头脑，注重规范流程，同时关心客户和员工。你适合服务行业的管理岗位。',
+                advice: ['培养流程优化和管理能力', '关注客户体验和服务设计', '考虑行政管理或运营管理']
+            },
+            'ECR': {
+                name: '企业-常规-现实型',
+                traits: ['商业头脑', '注重规范', '动手能力'],
+                careers: ['供应链经理', '生产运营总监', '设备采购经理', '工程管理', '质量控制总监'],
+                desc: '你善于商业运作，注重规范，同时了解技术细节。你适合制造业或物流行业的管理岗位。',
+                advice: ['学习供应链和运营管理', '培养数据分析和流程优化能力', '考虑制造业或物流行业']
+            },
+            'CSE': {
+                name: '常规-社会-企业型',
+                traits: ['注重细节', '善于服务', '有领导力'],
+                careers: ['客户服务经理', '行政主管', '银行客户经理', '保险代理', '社区管理'],
+                desc: '你注重规范，善于服务他人，同时具有商业敏感度。你适合需要细致服务和客户管理的工作。',
+                advice: ['培养客户关系管理能力', '学习金融产品或服务流程', '考虑银行、保险或行政岗位']
+            },
+            'CRS': {
+                name: '常规-现实-社会型',
+                traits: ['注重规范', '动手能力', '关心他人'],
+                careers: ['医疗行政', '实验室技术员', '档案管理员', '社区服务协调员', '技术支持'],
+                desc: '你注重细节规范，有技术能力，同时愿意帮助他人。你适合医疗、行政或技术支持类岗位。',
+                advice: ['考取相关技术或行政证书', '培养沟通和协调能力', '考虑医疗行政或技术支持']
+            },
+            'AIR': {
+                name: '艺术-研究-现实型',
+                traits: ['创造力强', '善于分析', '动手能力'],
+                careers: ['建筑师', '工业设计师', '动画师', '摄影师', '策展人'],
+                desc: '你具有艺术天赋，善于研究学习，同时能动手实现创意。你适合设计、艺术或创意产业。',
+                advice: ['建立强大的作品集', '学习相关设计软件和技术', '考虑自由职业或创意工作室']
+            },
+            'AIS': {
+                name: '艺术-研究-社会型',
+                traits: ['创造力强', '善于研究', '关心他人'],
+                careers: ['艺术治疗师', '教育设计师', '科学传播者', '博物馆教育工作者', '社会创新设计师'],
+                desc: '你具有艺术创造力，研究能力，同时关心社会。你适合教育、治疗或社会创新领域。',
+                advice: ['结合艺术与社会服务', '考虑教育或治疗行业', '培养跨学科合作能力']
+            },
+            'SIA': {
+                name: '社会-研究-艺术型',
+                traits: ['关心他人', '善于研究', '富有创意'],
+                careers: ['心理咨询师', '教育研究员', '社会工作师', '职业治疗师', '用户研究员'],
+                desc: '你关心人类福祉，善于研究，具有创造力。你适合心理咨询、教育研究或用户体验领域。',
+                advice: ['考虑心理咨询或教育研究', '培养数据分析和洞察能力', '关注用户体验或服务设计']
+            },
+            'SIE': {
+                name: '社会-研究-企业型',
+                traits: ['关心他人', '善于分析', '有领导力'],
+                careers: ['医院管理', '教育管理', '健康政策顾问', '社会企业家', '研究机构负责人'],
+                desc: '你关心社会，具有研究能力和商业头脑。你适合医疗、教育或社会企业的管理岗位。',
+                advice: ['培养管理和领导能力', '学习政策分析或商业运营', '考虑社会企业或非营利管理']
+            },
+            'EIS': {
+                name: '企业-研究-社会型',
+                traits: ['商业头脑', '善于分析', '关心他人'],
+                careers: ['管理顾问', '投资分析师', '健康科技创业者', '教育科技产品经理', '社会投资经理'],
+                desc: '你具有商业敏感度，分析能力，同时关心社会价值。你适合咨询、投资或社会企业领域。',
+                advice: ['培养数据分析和商业洞察', '关注社会创新或教育科技', '考虑咨询或投资行业']
+            },
+            'ERS': {
+                name: '企业-现实-社会型',
+                traits: ['领导力', '动手能力', '关心他人'],
+                careers: ['生产总监', '工程经理', '体育经纪人', '餐饮连锁创始人', '物业管理'],
+                desc: '你具有领导能力，了解技术细节，关心团队。你适合制造业、服务业或体育行业的管理岗位。',
+                advice: ['培养团队管理和技术能力', '考虑运营管理或创业', '关注服务行业的技术创新']
+            }
+        };
+
+        // 初始化年份选择器
+        function initYearSelectors() {
+            const currentYear = new Date().getFullYear();
+            const enrollmentSelect = document.getElementById('enrollment-year');
+            const graduationSelect = document.getElementById('graduation-year');
+            
+            // 清空现有选项
+            enrollmentSelect.innerHTML = '<option value="">请选择入学年份...</option>';
+            graduationSelect.innerHTML = '<option value="">请选择毕业年份...</option>';
+            
+            // 入学年份：从2018到2026（覆盖近8年入学）
+            for (let year = currentYear - 8; year <= currentYear + 2; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year + '年';
+                enrollmentSelect.appendChild(option);
+            }
+            
+            // 毕业年份：从2022到2032（覆盖已毕业到未来8年）
+            for (let year = currentYear - 4; year <= currentYear + 8; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year + '年';
+                graduationSelect.appendChild(option);
+            }
+            
+            console.log('年份选择器已初始化，当前年份：', currentYear);
+        }
+
+        // 计算毕业年份
+        function calculateGraduationYear() {
+            const enrollmentYear = parseInt(document.getElementById('enrollment-year').value);
+            const status = document.getElementById('user-status').value;
+            const graduationSelect = document.getElementById('graduation-year');
+            const hint = document.getElementById('graduation-hint');
+            
+            if (!enrollmentYear) {
+                hint.textContent = '请先选择入学年份';
+                hint.className = 'text-xs text-gray-500 mt-1';
+                return;
+            }
+            
+            let duration = 4; // 默认本科4年
+            if (status === 'master') duration = 3;
+            else if (status === 'phd') duration = 5;
+            else if (status && status.includes('undergrad')) duration = 4;
+            else if (status === 'zhuansheng') duration = 2;
+            
+            const calculatedGradYear = enrollmentYear + duration;
+            
+            // 自动选择计算出的年份
+            graduationSelect.value = calculatedGradYear;
+            userData.enrollmentYear = enrollmentYear;
+            userData.graduationYear = calculatedGradYear;
+            
+            hint.textContent = `✓ 根据${enrollmentYear}年入学，${getDegreeName(status)}学制${duration}年，预计${calculatedGradYear}年毕业`;
+            hint.className = 'text-xs text-green-600 mt-1 font-medium';
+            
+            validateBasicInfo();
+            updateProfilePreview();
+        }
+
+        function getDegreeName(status) {
+            const map = {
+                'undergrad_freshman': '本科', 'undergrad_sophomore': '本科', 
+                'undergrad_junior': '本科', 'undergrad_senior': '本科',
+                'master': '硕士', 'phd': '博士', 'zhuansheng': '专升本'
+            };
+            return map[status] || '本科';
+        }
+
+        function handleStatusChange() {
+            const status = document.getElementById('user-status').value;
+            // 如果已选择入学年份，重新计算毕业年份
+            if (document.getElementById('enrollment-year').value) {
+                calculateGraduationYear();
+            }
+        }
+
+        // MBTI 选择
+        function selectMBTI(dimension, element) {
+            const dimensionMap = {
+                'E': 'EI', 'I': 'EI',
+                'S': 'SN', 'N': 'SN',
+                'T': 'TF', 'F': 'TF',
+                'J': 'JP', 'P': 'JP'
+            };
+            const group = dimensionMap[dimension];
+            
+            document.querySelectorAll(`#mbti-selector .mbti-option`).forEach(opt => {
+                if ((group === 'EI' && (opt.dataset.value === 'E' || opt.dataset.value === 'I')) ||
+                    (group === 'SN' && (opt.dataset.value === 'S' || opt.dataset.value === 'N')) ||
+                    (group === 'TF' && (opt.dataset.value === 'T' || opt.dataset.value === 'F')) ||
+                    (group === 'JP' && (opt.dataset.value === 'J' || opt.dataset.value === 'P'))) {
+                    opt.classList.remove('selected');
+                }
+            });
+            
+            element.classList.add('selected');
+            
+            if (dimension === 'E') { userData.mbti.E = true; userData.mbti.I = false; }
+            if (dimension === 'I') { userData.mbti.I = true; userData.mbti.E = false; }
+            if (dimension === 'S') { userData.mbti.S = true; userData.mbti.N = false; }
+            if (dimension === 'N') { userData.mbti.N = true; userData.mbti.S = false; }
+            if (dimension === 'T') { userData.mbti.T = true; userData.mbti.F = false; }
+            if (dimension === 'F') { userData.mbti.F = true; userData.mbti.T = false; }
+            if (dimension === 'J') { userData.mbti.J = true; userData.mbti.P = false; }
+            if (dimension === 'P') { userData.mbti.P = true; userData.mbti.J = false; }
+            
+            updateMBTIDisplay();
+            updateProfilePreview();
+        }
+
+        function updateMBTIDisplay() {
+            const ei = userData.mbti.E ? 'E' : userData.mbti.I ? 'I' : '-';
+            const sn = userData.mbti.S ? 'S' : userData.mbti.N ? 'N' : '-';
+            const tf = userData.mbti.T ? 'T' : userData.mbti.F ? 'F' : '-';
+            const jp = userData.mbti.J ? 'J' : userData.mbti.P ? 'P' : '-';
+            
+            const type = ei + sn + tf + jp;
+            document.getElementById('mbti-type').textContent = type;
+            
+            const descriptions = {
+                'INTJ': '建筑师型 - 战略思考者', 'INTP': '逻辑学家型 - 创新分析者',
+                'ENTJ': '指挥官型 - 果断领导者', 'ENTP': '辩论家型 - 机智发明家',
+                'INFJ': '提倡者型 - 理想主义者', 'INFP': '调停者型 - 诗意利他者',
+                'ENFJ': '主人公型 - 魅力教育者', 'ENFP': '竞选者型 - 热情自由魂',
+                'ISTJ': '检查者型 - 可靠组织者', 'ISFJ': '保护者型 - 温暖守护者',
+                'ESTJ': '总经理型 - 高效管理者', 'ESFJ': '执政官型 - 热心合作者',
+                'ISTP': '鉴赏家型 - 冷静实验者', 'ISFP': '探险家型 - 灵活艺术家',
+                'ESTP': '企业家型 - 活力实干家', 'ESFP': '表演者型 - 自发表演者'
+            };
+            
+            const descEl = document.getElementById('mbti-desc');
+            if (type.includes('-')) {
+                descEl.textContent = '请完成四个维度的选择';
+                document.getElementById('mbti-result').classList.add('hidden');
+            } else {
+                userData.mbtiType = type;
+                descEl.textContent = descriptions[type] || '独特性格类型';
+                document.getElementById('mbti-result').classList.remove('hidden');
+                document.getElementById('preview-mbti').textContent = type;
+            }
+        }
+
+        // 深度认知评估
+        function selectDeepOption(btn, dimension, value) {
+            const container = btn.closest('.question-block');
+            container.querySelectorAll('.option-btn, .extreme-scenario').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            
+            userData.deepAssessment[dimension] = value;
+            updateDeepProgress();
+        }
+
+        function toggleMultiSelect(btn, dimension, value) {
+            const currentValues = userData.deepAssessment[dimension];
+            
+            if (currentValues.includes(value)) {
+                currentValues.splice(currentValues.indexOf(value), 1);
+                btn.classList.remove('selected');
+            } else {
+                if (currentValues.length >= 3) {
+                    alert('最多选择3项');
+                    return;
+                }
+                currentValues.push(value);
+                btn.classList.add('selected');
+            }
+            
+            document.getElementById('values-count').textContent = currentValues.length;
+            updateDeepProgress();
+        }
+
+        function updateRiskPreference(value) {
+            userData.deepAssessment.risk_preference = parseInt(value);
+            const labels = ['极度保守', '稳健型', '稳健偏进取', '进取型', '激进型'];
+            document.getElementById('risk-label').textContent = labels[value - 1];
+        }
+
+        function updateDeepProgress() {
+            const requiredDims = ['team_role', 'social_energy', 'problem_approach', 'decision_style', 'work_env', 'pressure_response', 'learning_style'];
+            let completed = requiredDims.filter(d => userData.deepAssessment[d] !== null).length;
+            if (userData.deepAssessment.values.length > 0) completed++;
+            
+            document.getElementById('deep-progress').textContent = completed;
+            
+            if (completed >= 8) {
+                const btn = document.getElementById('btn-layer-1');
+                btn.disabled = false;
+                btn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                btn.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-indigo-600', 'text-white', 'shadow-lg');
+            }
+        }
+
+        // 基础信息验证
+        function selectSchoolTier(value, name) {
+            document.querySelectorAll('.school-tier-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-200');
+                btn.classList.add('border-gray-200');
+            });
+            event.currentTarget.classList.remove('border-gray-200');
+            event.currentTarget.classList.add('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-200');
+            
+            userData.schoolTier = value;
+            userData.schoolTierName = name;
+            document.getElementById('selected-tier').value = value;
+            validateBasicInfo();
+            updateProfilePreview();
+        }
+
+        function selectMajorRelevance(isRelevant) {
+            document.querySelectorAll('.major-choice').forEach(btn => {
+                btn.classList.remove('border-green-500', 'bg-green-50', 'border-orange-500', 'bg-orange-50', 'ring-2');
+                btn.classList.add('border-gray-300');
+            });
+            
+            const btn = isRelevant ? document.getElementById('btn-major-yes') : document.getElementById('btn-major-no');
+            btn.classList.remove('border-gray-300');
+            if (isRelevant) {
+                btn.classList.add('border-green-500', 'bg-green-50', 'ring-2', 'ring-green-200');
+            } else {
+                btn.classList.add('border-orange-500', 'bg-orange-50', 'ring-2', 'ring-orange-200');
+            }
+            
+            userData.majorRelevance = isRelevant;
+            document.getElementById('major-relevance').value = isRelevant ? 'yes' : 'no';
+            validateBasicInfo();
+            updateProfilePreview();
+        }
+
+        function validateBasicInfo() {
+            const age = document.getElementById('user-age').value;
+            const status = document.getElementById('user-status').value;
+            const major = document.getElementById('major-name').value;
+            const tier = document.getElementById('selected-tier').value;
+            const relevance = document.getElementById('major-relevance').value;
+            const enrollment = document.getElementById('enrollment-year').value;
+            const graduation = document.getElementById('graduation-year').value;
+            
+            const isValid = age && status && major && tier && relevance && enrollment && graduation;
+            
+            const btn = document.getElementById('btn-layer-0');
+            const error = document.getElementById('layer-0-error');
+            
+            if (isValid) {
+                btn.disabled = false;
+                btn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                btn.classList.add('bg-gradient-to-r', 'from-indigo-600', 'to-purple-600', 'text-white', 'shadow-lg');
+                error.classList.add('hidden');
+                
+                userData.age = parseInt(age);
+                userData.status = status;
+                userData.major = major;
+                if (document.getElementById('school-name').value) {
+                    userData.schoolName = document.getElementById('school-name').value;
+                }
+            } else {
+                btn.disabled = true;
+                btn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                btn.classList.remove('bg-gradient-to-r', 'from-indigo-600', 'to-purple-600', 'text-white', 'shadow-lg');
+            }
+        }
+
+        function updateProfilePreview() {
+            const preview = document.getElementById('profile-preview');
+            if (userData.schoolTier && userData.major && userData.graduationYear) {
+                preview.classList.remove('hidden');
+                document.getElementById('preview-tier').textContent = userData.schoolTierName;
+                document.getElementById('preview-major').textContent = userData.major;
+                document.getElementById('preview-grad').textContent = userData.graduationYear;
+            }
+        }
+
+        // 导航控制
+        function startJourney() {
+            document.getElementById('welcome-section').classList.add('hidden');
+            initYearSelectors(); // 初始化年份选择器
+            showLayer(0);
+        }
+
+        function showLayer(layerNum) {
+            for (let i = 0; i <= 4; i++) {
+                const layer = document.getElementById(`layer-${i}`);
+                if (layer) layer.classList.add('hidden');
+                const nav = document.getElementById(`nav-${i}`);
+                if (nav) nav.classList.remove('text-indigo-600', 'font-bold');
+            }
+            document.getElementById('welcome-section').classList.add('hidden');
+            
+            const targetLayer = document.getElementById(`layer-${layerNum}`);
+            if (targetLayer) targetLayer.classList.remove('hidden');
+            
+            const targetNav = document.getElementById(`nav-${layerNum}`);
+            if (targetNav) targetNav.classList.add('text-indigo-600', 'font-bold');
+            
+            currentLayer = layerNum;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (currentLayer / 4) * 100;
+            document.getElementById('overall-progress').textContent = Math.round(progress);
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+
+        function completeLayer(layerNum) {
+            if (layerNum === 2) {
+                showLayer(3);
+                generateCareerRecommendations();
+            } else if (layerNum === 3) {
+                showLayer(4);
+            } else if (layerNum === 4) {
+                showCompletion();
+            } else {
+                showLayer(layerNum + 1);
+            }
+        }
+
+        // RIASEC 测评
+        function toggleRiasec(btn, type, score) {
+            btn.classList.toggle('bg-indigo-50');
+            btn.classList.toggle('border-indigo-300');
+            btn.classList.toggle('selected');
+            
+            if (btn.classList.contains('selected')) {
+                userData.riasec[type] += score;
+            } else {
+                userData.riasec[type] -= score;
+            }
+            
+            updateRadarChart();
+        }
+
+        function updateRadarChart() {
+            const maxScore = Math.max(...Object.values(userData.riasec), 1);
+            const center = 200;
+            const radius = 120;
+            const angles = [0, 60, 120, 180, 240, 300].map(a => (a - 90) * Math.PI / 180);
+            const types = ['R', 'I', 'A', 'S', 'E', 'C'];
+            
+            const points = types.map((type, i) => {
+                const score = userData.riasec[type];
+                const r = (score / 10) * radius;
+                const x = center + Math.min(r, radius) * Math.cos(angles[i]);
+                const y = center + Math.min(r, radius) * Math.sin(angles[i]);
+                return `${x},${y}`;
+            });
+            
+            document.getElementById('radar-chart').setAttribute('points', points.join(' '));
+            
+            const total = Object.values(userData.riasec).reduce((a, b) => a + b, 0);
+            if (total > 0) {
+                const sorted = Object.entries(userData.riasec)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(x => x[0]);
+                document.getElementById('holland-code-display').textContent = sorted.join('');
+            }
+        }
+
+        function calculateHollandCode() {
+            const sorted = Object.entries(userData.riasec)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(x => x[0]);
+            
+            userData.hollandCode = sorted.join('');
+            
+            document.getElementById('holland-conclusion').classList.remove('hidden');
+            document.getElementById('result-code').textContent = userData.hollandCode;
+            
+            generateHollandConclusion();
+            
+            document.getElementById('holland-conclusion').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateHollandConclusion() {
+            const code = userData.hollandCode;
+            const data = hollandDatabase[code] || generateGenericResult(code);
+            
+            const typeColors = {
+                'R': 'bg-red-100 text-red-700',
+                'I': 'bg-teal-100 text-teal-700',
+                'A': 'bg-yellow-100 text-yellow-700',
+                'S': 'bg-emerald-100 text-emerald-700',
+                'E': 'bg-rose-100 text-rose-700',
+                'C': 'bg-violet-100 text-violet-700'
+            };
+            
+            const badgesContainer = document.getElementById('type-badges');
+            badgesContainer.innerHTML = code.split('').map((char, idx) => {
+                const labels = { 'R': '现实', 'I': '研究', 'A': '艺术', 'S': '社会', 'E': '企业', 'C': '常规' };
+                const rank = ['主导', '辅助', '第三'][idx];
+                return `<span class="type-badge ${typeColors[char]}">${labels[char]}型 (${rank})</span>`;
+            }).join('');
+            
+            document.getElementById('dominant-trait').textContent = getTraitDesc(code[0]);
+            document.getElementById('secondary-trait').textContent = getTraitDesc(code[1]);
+            document.getElementById('tertiary-trait').textContent = getTraitDesc(code[2]);
+            
+            const analysisHTML = `
+                <div class="mb-3">
+                    <div class="font-semibold text-indigo-700 mb-1">你的核心特征</div>
+                    <div>${data.desc}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="font-semibold text-indigo-700 mb-1">性格关键词</div>
+                    <div class="flex flex-wrap gap-2 mt-1">
+                        ${data.traits.map(t => `<span class="px-2 py-1 bg-indigo-50 text-indigo-600 rounded text-xs">${t}</span>`).join('')}
+                    </div>
+                </div>
+                <div>
+                    <div class="font-semibold text-indigo-700 mb-1">类型组合说明</div>
+                    <div class="text-sm">${data.name}</div>
+                </div>
+            `;
+            document.getElementById('code-analysis').innerHTML = analysisHTML;
+            
+            const careersHTML = data.careers.map(career => `
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
+                    <span class="font-medium text-gray-700">${career}</span>
+                </div>
+            `).join('');
+            document.getElementById('career-suggestions').innerHTML = careersHTML;
+            
+            const adviceHTML = data.advice.map(adv => `
+                <div class="flex items-start">
+                    <span class="text-indigo-500 mr-2 mt-1">▸</span>
+                    <span>${adv}</span>
+                </div>
+            `).join('');
+            document.getElementById('development-advice').innerHTML = adviceHTML;
+        }
+
+        function getTraitDesc(type) {
+            const descs = {
+                'R': '现实型 - 动手能力强，喜欢具体任务和户外工作',
+                'I': '研究型 - 善于分析思考，喜欢探索和解决问题',
+                'A': '艺术型 - 富有创造力，追求美感和独特表达',
+                'S': '社会型 - 关心他人，善于沟通和教导',
+                'E': '企业型 - 具有领导力，善于说服和影响他人',
+                'C': '常规型 - ' + '注重细节规范，喜欢有序和精确'
+            };
+            return descs[type] || '';
+        }
+
+        function generateGenericResult(code) {
+            return {
+                name: '综合型',
+                traits: ['多元化', '适应性强', '兴趣广泛'],
+                careers: ['项目管理', '咨询顾问', '产品经理', '创业者', '自由职业'],
+                desc: `你的兴趣代码${code}显示你具有多元化的职业兴趣，能够在不同领域间灵活切换。你适合需要综合能力的岗位。`,
+                advice: ['培养跨领域技能', '寻找能发挥多面手的岗位', '保持开放的职业选择']
+            };
+        }
+
+        // 职业匹配
+        function generateCareerRecommendations() {
+            const container = document.getElementById('career-recommendations');
+            container.innerHTML = '';
+            
+            const tierMap = {
+                'double-first': ['双一流', 'tier-1'],
+                '985': ['985工程', 'tier-2'],
+                '211': ['211工程', 'tier-3'],
+                'first-tier': ['普通一本', 'tier-4'],
+                'second-tier': ['普通二本', 'tier-5'],
+                'zhuansheng': ['专升本', 'tier-5']
+            };
+            const [tierName, tierClass] = tierMap[userData.schoolTier] || ['未知', 'tier-5'];
+            document.getElementById('match-tier-badge').textContent = tierName;
+            document.getElementById('match-tier-badge').className = `tier-badge ${tierClass}`;
+            document.getElementById('match-holland-badge').textContent = `代码：${userData.hollandCode}`;
+            
+            const data = hollandDatabase[userData.hollandCode] || generateGenericResult(userData.hollandCode);
+            
+            data.careers.forEach((career, index) => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all cursor-pointer transform hover:-translate-y-1';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">${career}</h3>
+                        <span class="text-2xl">${['💼', '🎯', '💡', '🚀', '⭐'][index % 5]}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="px-2 py-1 bg-indigo-50 text-indigo-600 text-xs rounded-full">霍兰德匹配</span>
+                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs rounded-full">学历可达</span>
+                    </div>
+                    <p class="text-sm text-gray-600">基于你的${userData.hollandCode}代码推荐的职业方向</p>
+                `;
+                card.onclick = () => selectCareer(career);
+                container.appendChild(card);
+            });
+        }
+
+        function selectCareer(career) {
+            if (!userData.selectedCareers.includes(career)) {
+                userData.selectedCareers.push(career);
+                alert(`已选择：${career}`);
+            }
+        }
+
+        function filterCareers(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-indigo-600', 'text-white');
+        }
+
+        function generateActionPlan() {
+            const planDiv = document.getElementById('generated-plan');
+            planDiv.classList.remove('hidden');
+            planDiv.innerHTML = `
+                <h4 class="font-bold text-lg mb-3 text-indigo-800">🎯 你的专属行动计划</h4>
+                <div class="space-y-3 text-sm text-gray-600">
+                    <p><strong>短期（6个月内）：</strong>完成${userData.major}专业核心课程，寻找与${userData.hollandCode}代码相关的实习机会</p>
+                    <p><strong>中期（1-2年）：</strong>积累2-3段相关实习经验，考取行业资格证书</p>
+                    <p><strong>长期（3-5年）：</strong>进入目标行业，成为具备竞争力的专业人才</p>
+                </div>
+            `;
+        }
+
+        function showCompletion() {
+            for (let i = 0; i <= 4; i++) {
+                const layer = document.getElementById(`layer-${i}`);
+                if (layer) layer.classList.add('hidden');
+            }
+            document.getElementById('completion-page').classList.remove('hidden');
+            
+            const summary = document.getElementById('final-summary');
+            summary.innerHTML = `
+                <div class="flex justify-between border-b pb-2">
+                    <span>学校档次：</span>
+                    <span class="font-semibold">${userData.schoolTierName}</span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span>专业：</span>
+                    <span class="font-semibold">${userData.major}</span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span>毕业年份：</span>
+                    <span class="font-semibold">${userData.graduationYear}</span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span>MBTI：</span>
+                    <span class="font-semibold text-purple-600">${userData.mbtiType || '未测试'}</span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span>霍兰德代码：</span>
+                    <span class="font-semibold text-indigo-600">${userData.hollandCode}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>目标职业：</span>
+                    <span class="font-semibold">${userData.selectedCareers.join('、') || '待选择'}</span>
+                </div>
+            `;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('user-age').addEventListener('input', validateBasicInfo);
+            document.getElementById('major-name').addEventListener('input', validateBasicInfo);
+        });
+    </script>
+</body>
+</html>
